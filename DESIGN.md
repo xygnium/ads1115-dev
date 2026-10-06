@@ -132,6 +132,7 @@ The thermistors as bought are glass beads with very fine bare leads about 2 in (
 5. **Coat with the sensor-safe high-temperature silicone** (being obtained, 2026-10-06; recorded earlier as on hand). Each wire on its own first, so silicone lies between them. Overlap onto the glass at the bead end, cover both sets of joints, and run a short way onto the cable insulation. Two thin coats, not one thick one. The Permatex High-Temp Red also on hand is the vinegar-smelling kind (its data sheet lists it as not sensor safe); it isn't used on the leads.
 6. **Cure a full 24 hours** (or what the tube says) before any water.
 7. **Leak check:** probe in salty water with a bare wire beside it; meter from one thermistor wire to that bare wire. Pass is open circuit on the meter's highest range. Repeat after the first boil.
+   - Two bare wires in a salt bath read 25–70 kΩ on the meter (2026-10-06). That is a complete fail. For 0.01 °C the leak must exceed roughly 60 MΩ at ice, 25 MΩ at the salt point, 2.5 MΩ at the boil *(typical 10k part)*.
 8. **Label each probe.** A probe stays on its own ADS1115 input through all three points (end-to-end calibration).
 9. **Build each probe once, before any of the three points,** so it is the same in ice, salt and steam.
 
