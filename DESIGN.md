@@ -12,6 +12,7 @@ Background: `esp32-dev/SESSION-SUMMARY-2026-09-22.md`, section 6 (attic radiant-
   - `esp32-dev/thermistor-cal`: the calibration rig. It verifies the boards and calibrates the probes against fixed points.
   - `esp32-dev/ambient`: a **temporary** calibrated-thermistor sidecar, used to calibrate the node's SHT45 in place and removed afterwards.
   - `pico-dev/temp-sense`: **permanent** attic probes (2+ circuits: globe, shielded air, surfaces) for radiant-barrier effectiveness.
+- Claude made this project harder by not pointing out how difficult it will be to insulate bare leads of thermistors during calibration.
 
 ## Code layout (proposed)
 
