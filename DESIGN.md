@@ -96,6 +96,16 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 
 ## Calibration
 
+### Test these first (added 2026-10-06)
+
+Two things could make this calibration not worth its effort, and neither has been tried. They are tested before more work goes into the electronics or code. The leads are the weakest link in the system (user, 2026-10-06): a weak link is examined at the start, and the effort to fix it can reject the project.
+
+1. **Lead insulation.** Build one probe, cure it, leak check it, boil it, leak check it again (see *Probe preparation*). Needs only a meter. It puts one thermistor at risk. If it fails after the boil, decide then whether the three-point calibration is worth going on with.
+   - Unproven: whether silicone can be put on leads this fine with no pinholes; whether it survives steam; whether it slows or shifts the bead's reading *(the last is a question, not a known problem)*.
+   - **The method is not settled.** The user is testing silicone molding techniques (2026-10-06). The steps under *Probe preparation* describe coating and stand until the molding tests say otherwise.
+   - The sensor-safe silicone is being obtained (2026-10-06).
+2. **Glauber's salt plateau.** A practice run with no electronics (see *Glauber's salt run in practice*, learning runs; uncertainty 1). It can run while the silicone cures.
+
 ### Principle
 
 - Calibrate **end to end**: probe, cable, divider, ADC. This absorbs the fixed resistor's actual value, ADC gain, mux and lead resistance in one step.
@@ -118,7 +128,7 @@ The thermistors as bought are glass beads with very fine bare leads about 2 in (
 2. **Extend each lead** with 6–8 in of bare copper: a CAT5 conductor with its insulation stripped off. Solder it to the thermistor lead. The cable's own insulation isn't rated for steam; the extension keeps it clear of the pot. Added resistance is a few thousandths of an ohm, against about 700 Ω at the boil *(typical 10k part, not this one)*.
 3. **Solder the far ends** of the two extensions to the probe's CAT5 pair.
 4. **Keep the two wires apart** along their whole length.
-5. **Coat with the sensor-safe high-temperature silicone** (on hand). Each wire on its own first, so silicone lies between them. Overlap onto the glass at the bead end, cover both sets of joints, and run a short way onto the cable insulation. Two thin coats, not one thick one. The Permatex High-Temp Red also on hand is the vinegar-smelling kind (its data sheet lists it as not sensor safe); it isn't used on the leads.
+5. **Coat with the sensor-safe high-temperature silicone** (being obtained, 2026-10-06; recorded earlier as on hand). Each wire on its own first, so silicone lies between them. Overlap onto the glass at the bead end, cover both sets of joints, and run a short way onto the cable insulation. Two thin coats, not one thick one. The Permatex High-Temp Red also on hand is the vinegar-smelling kind (its data sheet lists it as not sensor safe); it isn't used on the leads.
 6. **Cure a full 24 hours** (or what the tube says) before any water.
 7. **Leak check:** probe in salty water with a bare wire beside it; meter from one thermistor wire to that bare wire. Pass is open circuit on the meter's highest range. Repeat after the first boil.
 8. **Label each probe.** A probe stays on its own ADS1115 input through all three points (end-to-end calibration).
