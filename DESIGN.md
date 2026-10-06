@@ -110,12 +110,41 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 | Glauber's salt transition | ~32.38 °C | Na₂SO₄ ⋅ 10H₂O ⇌ Na₂SO₄ + saturated solution | mid-range; no instrument needed |
 | boiling / steam point | ~99.97 °C at 1013.25 hPa | boiling distilled water, corrected for **station pressure** | needs a barometric reading |
 
+### Probe preparation (decided 2026-10-05)
+
+The thermistors as bought are glass beads with very fine bare leads about 2 in (5 cm) long. **Part number not yet recorded here.** The glass protects the bead only: bare leads leak current in any water bath, so they must be insulated before the first calibration. Heat shrink is not workable on leads this fine. Method chosen by the user: silicone, which the user knows from experience seals reliably.
+
+1. **Don't trim the leads.** Length can't be put back.
+2. **Extend each lead** with 6–8 in of bare copper: a CAT5 conductor with its insulation stripped off. Solder it to the thermistor lead. The cable's own insulation isn't rated for steam; the extension keeps it clear of the pot. Added resistance is a few thousandths of an ohm, against about 700 Ω at the boil *(typical 10k part, not this one)*.
+3. **Solder the far ends** of the two extensions to the probe's CAT5 pair.
+4. **Keep the two wires apart** along their whole length.
+5. **Coat with the sensor-safe high-temperature silicone** (on hand). Each wire on its own first, so silicone lies between them. Overlap onto the glass at the bead end, cover both sets of joints, and run a short way onto the cable insulation. Two thin coats, not one thick one. The Permatex High-Temp Red also on hand is the vinegar-smelling kind (its data sheet lists it as not sensor safe); it isn't used on the leads.
+6. **Cure a full 24 hours** (or what the tube says) before any water.
+7. **Leak check:** probe in salty water with a bare wire beside it; meter from one thermistor wire to that bare wire. Pass is open circuit on the meter's highest range. Repeat after the first boil.
+8. **Label each probe.** A probe stays on its own ADS1115 input through all three points (end-to-end calibration).
+9. **Build each probe once, before any of the three points,** so it is the same in ice, salt and steam.
+
+Two inches of lead is enough for ice and salt: about 3 cm sits below the surface in the 120 ml beaker *(estimate; the depth check in the salt run confirms it)*.
+
 ### Glauber's salt preparation (from `thermistor-calibration.txt`)
 
 - Start from **ACS reagent grade anhydrous sodium sulfate** (≥99%, with a certificate of analysis for the lot).
 - Hydration ratio: the decahydrate is 55.9% water by weight. A working mix is **70 g anhydrous + 100 g distilled water**, which leaves a little free liquid on purpose.
 - Dissolve at 40–45 °C, stirring, then cool while stirring to crystallize a thick slush.
 - The mix is reusable: seal it in a jar, then re-melt and re-crystallize for the next calibration.
+
+### Glauber's salt run in practice (worked out 2026-10-05; not yet tried)
+
+In hand: 1 lb anhydrous sodium sulfate, beakers of 250, 120 and 60 ml, glass stirring rods, and a fermentation box (cooler chest with a dimmable bulb, 80–120 °F, uncalibrated thermometer inside). Distilled water is needed for all three baths.
+
+- **Batch:** 50 g salt + 70 g distilled water in the 120 ml beaker, about 85 ml *(estimate from densities; beaker shape assumed)*. The pound holds about nine such batches.
+- **It does not dissolve clear.** Only about 50 g dissolves per 100 g of water *(recalled figure)*. The undissolved powder is one of the three phases and is wanted. `thermistor-calibration.txt` is wrong to say it dissolves completely; don't keep heating.
+- **Heat source: the box.** Mix at 104–113 °F. For the run, set about 95 °F. The fixed point is 90.3 °F (32.38 °C); the box only has to be clearly above it, so its thermometer's accuracy doesn't matter. The salt holds the exact temperature while it melts, as ice does at 0 °C. Shade the beaker from the bulb with card or foil.
+- **Sequence:** mix warm; cool in the room until it sets; probes in; then into the box, logging through the whole melt.
+- **Stirring** *(proposal; the note above says continuous, which doesn't suit a closed box)*: a glass rod left standing in the beaker. Slow, lifting from the bottom, 10–15 seconds. First stir once the solid loosens, then every 10–15 minutes. Record the settled reading 1–2 minutes after each stir. Stop when the crystals are nearly gone. If the reading drifts between stirs and jumps back on stirring, shorten the interval.
+- **Checks:** a flat stretch of 20 minutes or more; the same reading at two box settings (about 93 and 98 °F); no change when the probes are lifted 1 cm; the same reading on another day; the same reading from a second batch (25 g + 35 g water in the 60 ml beaker). "Same" is proposed as within 0.01 °C.
+- **Learning runs:** the first runs are practice and can be done with no electronics, to learn the mixing, setting and stirring. A reading counts as calibration only when two runs in a row agree.
+- **Reuse:** seal the batch airtight between runs. How many re-melts it tolerates is unknown; a shorter or less steady reading means mix a fresh batch.
 
 ### Concerns and advice
 
@@ -140,7 +169,7 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 - Use **distilled water**. Dissolved solids raise the boiling point.
 - Keep the vessel **open**. A lid or narrow neck changes the pressure over the water.
 - **Prefer the steam point:** put the probe in the vapor just above a rolling boil, not in the liquid. The liquid can superheat locally near the heated bottom, and the vapor sits at the equilibrium temperature. This is the classic hypsometer method.
-- The probe must not touch the pot. Insulation on anything that reaches the heat must be rated for it: CAT5 and PVC hookup wire (60–75 °C) are **not**. Use PTFE- or silicone-insulated leads for this step.
+- The probe must not touch the pot. Insulation on anything that reaches the heat must be rated for it: CAT5 and PVC hookup wire (60–75 °C) are **not**. Use PTFE- or silicone-insulated leads for this step. *(Met by the silicone-coated bare-copper extension in Probe preparation.)*
 
 **Ice point**
 - Use ice made from **distilled water**, finely crushed and packed. Top up with distilled water to fill the gaps, then drain the excess so it's a slush, not floating ice. Floating ice with water underneath can sit above 0 °C, since water is densest at 4 °C.
@@ -148,7 +177,7 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 - Wait for a stable reading. The ice point is also the **annual re-check**: minutes of work that catch drift in the resistor, ADC or probe.
 
 **All baths**
-- **Waterproof the leads, not just the bead.** The glass bead is hermetic, but bare leads or solder joints in water let current leak through the water around the thermistor, which reads as a resistance error. Seal the joints with adhesive-lined heat shrink, or keep them above the surface.
+- **Waterproof the leads, not just the bead.** The glass bead is hermetic, but bare leads or solder joints in water let current leak through the water around the thermistor, which reads as a resistance error. See *Probe preparation*: the leads and joints are coated in silicone (adhesive-lined heat shrink was the earlier advice; it is not workable on leads this fine).
 - **Calibrate all probes together** in each bath, bundled, so they share the same temperature.
 - **Cross-check the fit** against the thermistor manufacturer's R-T table, using the Steinhart-Hart C coefficient from the datasheet. A large disagreement points to a bad plateau or setup, not to the datasheet.
 - **Check standards:** keep one precision resistor as a permanent stand-in for a thermistor. It needs to be stable, not precisely known. Read it periodically: if it moves, the electronics drifted, not the probes.
@@ -162,3 +191,5 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 5. **BMP390 absolute accuracy (~±0.5 hPa) and chip ID values** are quoted from memory. Check against the Bosch datasheet.
 6. **ADS1115/ADS1015 package markings (BOGI/BRPI)** are quoted from memory. Check against TI's package-marking table.
 7. **Lonely Binary board details** (pull-up values, ADDR pull-down, input components) are assumed from typical boards. Arrival checks 4–7 confirm them.
+8. **Thermistor part number and datasheet** are not recorded. The cross-check against the maker's R-T table needs them, as do the lead-thickness and resistance-at-boiling figures used above.
+9. **How long the salt plateau lasts in the box** (estimated at hours, from how slowly air heats a small beaker) and whether stirring every 10–15 minutes is enough. The first runs will show.
