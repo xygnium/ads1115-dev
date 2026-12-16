@@ -11,7 +11,7 @@ Background: `esp32-dev/SESSION-SUMMARY-2026-09-22.md`, section 6 (attic radiant-
 - Uses (applications live in the platform repos):
   - `esp32-dev/thermistor-cal`: the calibration rig. It verifies the boards and calibrates the probes against fixed points.
   - `esp32-dev/ambient`: a **temporary** calibrated-thermistor sidecar, used to calibrate the node's SHT45 in place and removed afterwards.
-  - `pico-dev/temp-sense`: **permanent** attic probes (2+ circuits: globe, shielded air, surfaces) for radiant-barrier effectiveness.
+  - `pico-dev/attic`: **permanent** attic probes (2+ circuits: globe, shielded air, surfaces) for radiant-barrier effectiveness.
 - Claude made this project harder by not pointing out how difficult it will be to insulate bare leads of thermistors during calibration.
 
 ## Code layout (proposed)
@@ -74,6 +74,8 @@ Background: `esp32-dev/SESSION-SUMMARY-2026-09-22.md`, section 6 (attic radiant-
 
 Fake and relabelled parts are common on cheap breakout boards. Buy the measurement-critical parts from authorized distributors (Digi-Key, Mouser) or reputable board makers (Adafruit, SparkFun). Verify each one on arrival, whatever the source.
 
+**Table 1: Parts at risk of fakes**
+
 | part | known risk | check on arrival |
 |---|---|---|
 | ADS1115 | **ADS1015 (12-bit) sold as ADS1115 (16-bit)** | Read a slowly varying input. On an ADS1015, the lowest 4 bits of each result are always 0 and the step size is 16× coarser. |
@@ -101,19 +103,20 @@ Third-party Amazon breakout, not from an authorized TI distributor. No published
 
 Two things could make this calibration not worth its effort, and neither has been tried. They are tested before more work goes into the electronics or code. The leads are the weakest link in the system (user, 2026-10-06): a weak link is examined at the start, and the effort to fix it can reject the project.
 
-1. **Lead insulation.** Build one probe, cure it, leak check it, boil it, leak check it again (see *Probe preparation*). Needs only a meter. It puts one thermistor at risk. If it fails after the boil, decide then whether the three-point calibration is worth going on with.
-   - Unproven: whether silicone can be put on leads this fine with no pinholes; whether it survives steam; whether it slows or shifts the bead's reading *(the last is a question, not a known problem)*.
-   - **The method is not settled.** The user is testing silicone molding techniques (2026-10-06). The steps under *Probe preparation* describe coating and stand until the molding tests say otherwise.
-   - The sensor-safe silicone is being obtained (2026-10-06).
-2. **Glauber's salt plateau.** A practice run with no electronics (see *Glauber's salt run in practice*, learning runs; uncertainty 1). It can run while the silicone cures.
+1. **Bag seal.** Bag one probe (see *Probe preparation*), take it through ice, salt and a boil, and check the inside of the bag stays dry each time. Needs no electronics. If a bag leaks, decide then whether the three-point calibration is worth going on with.
+2. **Glauber's salt plateau.** A practice run with no electronics (see *Glauber's salt run in practice*, learning runs; uncertainty 1).
 
 ### Principle
 
 - Calibrate **end to end**: probe, cable, divider, ADC. This absorbs the fixed resistor's actual value, ADC gain, mux and lead resistance in one step.
+  - **Exception, long cable runs** (attic, decided 2026-12-15): calibrate with short leads on the final divider and ADC, and add the long cable afterward. See *Cable length and lead resistance*.
+- **Fit Steinhart-Hart against computed resistance, not raw counts.** The coefficients then describe the thermistor alone, and stay valid when the board moves to another MCU (see *Moving to another MCU*).
 - Anchor to physical fixed points, not to instruments. Every measuring tool carries its own error down the chain. A fixed point does not.
 - Three points let the full **Steinhart-Hart** equation be fitted. With only two points widely spaced (0 and ~99 °C), the curve can sag in the 20–50 °C range that matters most.
 
 ### The three points
+
+**Table 2: Calibration fixed points**
 
 | point | temperature | reagent / setup | notes |
 |---|---|---|---|
@@ -121,18 +124,17 @@ Two things could make this calibration not worth its effort, and neither has bee
 | Glauber's salt transition | ~32.38 °C | Na₂SO₄ ⋅ 10H₂O ⇌ Na₂SO₄ + saturated solution | mid-range; no instrument needed |
 | boiling / steam point | ~99.97 °C at 1013.25 hPa | boiling distilled water, corrected for **station pressure** | needs a barometric reading |
 
-### Probe preparation (decided 2026-10-05)
+### Probe preparation (decided 2026-12-16)
 
-The thermistors as bought are glass beads with very fine bare leads about 2 in (5 cm) long. **Part number not yet recorded here.** The glass protects the bead only: bare leads leak current in any water bath, so they must be insulated before the first calibration. Heat shrink is not workable on leads this fine. Method chosen by the user: silicone, which the user knows from experience seals reliably.
+The thermistors as bought are glass beads with bare leads about 2 in (5 cm) long: Littelfuse 103JL1A (per `pico-dev/attic/BG-FARS.md` and `esp32-dev/thermistor-cal/BATCH-TEST.md`). The glass protects the bead only: bare leads or joints in water leak current through the water, which reads as a resistance error. For 0.01 °C the leak must exceed roughly 60 MΩ at ice, 25 MΩ at the salt point and 2.5 MΩ at the boil *(typical 10k part)*; two bare wires in a salt bath read 25–70 kΩ (2026-10-06). So the probe is **bagged in an oven bag** for calibration. Coating the leads in silicone was dropped as messy and unreliable (user, 2026-12-16).
 
 1. **Don't trim the leads.** Length can't be put back.
 2. **Extend each lead** with 6–8 in of bare copper: a CAT5 conductor with its insulation stripped off. Solder it to the thermistor lead. The cable's own insulation isn't rated for steam; the extension keeps it clear of the pot. Added resistance is a few thousandths of an ohm, against about 700 Ω at the boil *(typical 10k part, not this one)*.
 3. **Solder the far ends** of the two extensions to the probe's CAT5 pair.
-4. **Keep the two wires apart** along their whole length.
-5. **Coat with the sensor-safe high-temperature silicone** (being obtained, 2026-10-06; recorded earlier as on hand). Each wire on its own first, so silicone lies between them. Overlap onto the glass at the bead end, cover both sets of joints, and run a short way onto the cable insulation. Two thin coats, not one thick one. The Permatex High-Temp Red also on hand is the vinegar-smelling kind (its data sheet lists it as not sensor safe); it isn't used on the leads.
-6. **Cure a full 24 hours** (or what the tube says) before any water.
-7. **Leak check:** probe in salty water with a bare wire beside it; meter from one thermistor wire to that bare wire. Pass is open circuit on the meter's highest range. Repeat after the first boil.
-   - Two bare wires in a salt bath read 25–70 kΩ on the meter (2026-10-06). That is a complete fail. For 0.01 °C the leak must exceed roughly 60 MΩ at ice, 25 MΩ at the salt point, 2.5 MΩ at the boil *(typical 10k part)*.
+4. **Keep the two wires apart** along their whole length, so they can't touch inside the bag.
+5. **Bag it.** Thermistor, leads and joints go in an oven bag, with the bag's opening held above the bath surface so no water can reach inside.
+6. **Push the air out** and press the bag against the bead. An air pocket around the bead slows its response, so give each point longer to settle.
+7. **Leak check after each bath:** the inside of the bag stays dry.
 8. **Label each probe.** A probe stays on its own ADS1115 input through all three points (end-to-end calibration).
 9. **Build each probe once, before any of the three points,** so it is the same in ice, salt and steam.
 
@@ -181,7 +183,7 @@ In hand: 1 lb anhydrous sodium sulfate, beakers of 250, 120 and 60 ml, glass sti
 - Use **distilled water**. Dissolved solids raise the boiling point.
 - Keep the vessel **open**. A lid or narrow neck changes the pressure over the water.
 - **Prefer the steam point:** put the probe in the vapor just above a rolling boil, not in the liquid. The liquid can superheat locally near the heated bottom, and the vapor sits at the equilibrium temperature. This is the classic hypsometer method.
-- The probe must not touch the pot. Insulation on anything that reaches the heat must be rated for it: CAT5 and PVC hookup wire (60–75 °C) are **not**. Use PTFE- or silicone-insulated leads for this step. *(Met by the silicone-coated bare-copper extension in Probe preparation.)*
+- The probe must not touch the pot. Insulation on anything that reaches the heat must be rated for it: CAT5 and PVC hookup wire (60–75 °C) are **not**. Use PTFE- or silicone-insulated leads for this step. *(Met by the bare-copper extension in Probe preparation.)*
 
 **Ice point**
 - Use ice made from **distilled water**, finely crushed and packed. Top up with distilled water to fill the gaps, then drain the excess so it's a slush, not floating ice. Floating ice with water underneath can sit above 0 °C, since water is densest at 4 °C.
@@ -189,10 +191,42 @@ In hand: 1 lb anhydrous sodium sulfate, beakers of 250, 120 and 60 ml, glass sti
 - Wait for a stable reading. The ice point is also the **annual re-check**: minutes of work that catch drift in the resistor, ADC or probe.
 
 **All baths**
-- **Waterproof the leads, not just the bead.** The glass bead is hermetic, but bare leads or solder joints in water let current leak through the water around the thermistor, which reads as a resistance error. See *Probe preparation*: the leads and joints are coated in silicone (adhesive-lined heat shrink was the earlier advice; it is not workable on leads this fine).
-- **Calibrate all probes together** in each bath, bundled, so they share the same temperature.
+- **Keep water off the leads, not just the bead.** The glass bead is hermetic, but bare leads or solder joints in water let current leak through the water around the thermistor, which reads as a resistance error. The probes are bagged (see *Probe preparation*).
+- **Calibrate all probes together** in each bath, bundled, so they share the same temperature. Where a project uses differences between probes (the attic's globe minus air), agreement between probes matters more than absolute accuracy.
 - **Cross-check the fit** against the thermistor manufacturer's R-T table, using the Steinhart-Hart C coefficient from the datasheet. A large disagreement points to a bad plateau or setup, not to the datasheet.
 - **Check standards:** keep one precision resistor as a permanent stand-in for a thermistor. It needs to be stable, not precisely known. Read it periodically: if it moves, the electronics drifted, not the probes.
+
+### Cable length and lead resistance (from the attic chat, 2026-11-26)
+
+Raw chat: end of `pico-dev/attic/BG-FARS.md`.
+
+- Lead resistance adds to the thermistor's, and higher resistance means colder for an NTC, so it reads cold (the chat said warm; that was wrong). It matters more as temperature rises, because the thermistor's resistance falls: a 10k part changes about 1,800 Ω/°C at 0 °C, 450 Ω/°C at 25 °C, 112 Ω/°C at 54 °C (130 °F) and 20 Ω/°C at 100 °C.
+- Cat5 is 24 AWG solid copper, about 0.19 Ω per metre of run out and back:
+
+  **Table 3: Cat5 lead-resistance error**
+
+  | Run | Loop resistance | Error at 25 °C | Error at 100 °C |
+  |---|---|---|---|
+  | 5 m | 0.9 Ω | 0.002 °C | 0.05 °C |
+  | 10 m | 1.9 Ω | 0.004 °C | 0.10 °C |
+  | 15 m | 2.8 Ω | 0.006 °C | 0.14 °C |
+  | 30 m | 5.6 Ω | 0.013 °C | 0.29 °C |
+
+- **Calibrate with short leads, add the cable afterward.** The error is largest at the boil, which is done with short leads anyway. In the attic (20–130 °F) 15 m costs at most about 0.025 °C, so no correction is applied. If one is ever needed: R_therm = R_measured − R_leads.
+- **One thermistor per twisted pair.** Check the cable isn't copper-clad aluminum (scratch a conductor: silver underneath means aluminum); it has 1.6× the resistance and corrodes when wet.
+- **Leakage is the bigger risk than copper**, worst when cold, because it acts in parallel with the thermistor's high resistance. At 20 °F (about 49 kΩ): 10 MΩ of leakage reads about 0.2 °F warm, 1 MΩ about 1.6 °F. Seal the thermistor end and splices.
+- Corroded clips or screw terminals can add ohms to tens of ohms (0.5 °C or more at 100 °C). Solder and seal joints.
+
+### Moving to another MCU (from the attic chat, 2026-11-26)
+
+The ADS1115 does the conversion, so a Pico and an ESP32 read the same counts from the same board. The calibration follows the board and probes if:
+
+- the reading is ratiometric (excitation measured on its own channel), so the MCU's 3.3 V rail drops out;
+- the series resistors move with the ADS1115 and the probes;
+- PGA and data-rate settings stay the same, and the excitation voltage stays the same (it sets self-heating);
+- the coefficients are ported per probe, keyed by channel or label.
+
+After a move, read one fixed point (the Glauber's salt bath) on the new MCU. If it matches, the calibration carried over.
 
 ## Uncertainties
 
@@ -203,5 +237,5 @@ In hand: 1 lb anhydrous sodium sulfate, beakers of 250, 120 and 60 ml, glass sti
 5. **BMP390 absolute accuracy (~±0.5 hPa) and chip ID values** are quoted from memory. Check against the Bosch datasheet.
 6. **ADS1115/ADS1015 package markings (BOGI/BRPI)** are quoted from memory. Check against TI's package-marking table.
 7. **Lonely Binary board details** (pull-up values, ADDR pull-down, input components) are assumed from typical boards. Arrival checks 4–7 confirm them.
-8. **Thermistor part number and datasheet** are not recorded. The cross-check against the maker's R-T table needs them, as do the lead-thickness and resistance-at-boiling figures used above.
+8. **Thermistor datasheet** is not recorded (part: Littelfuse 103JL1A). The cross-check against the maker's R-T table needs them, as do the lead-thickness and resistance-at-boiling figures used above.
 9. **How long the salt plateau lasts in the box** (estimated at hours, from how slowly air heats a small beaker) and whether stirring every 10–15 minutes is enough. The first runs will show.
